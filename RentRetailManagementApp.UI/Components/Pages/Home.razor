@@ -1,0 +1,444 @@
+﻿@page "/home"
+
+<PageTitle>Home</PageTitle>
+
+
+<style>
+	:root {
+		--primary: #4361ee;
+		--secondary: #3f37c9;
+		--success: #4cc9f0;
+		--info: #4895ef;
+		--warning: #f72585;
+		--danger: #e63946;
+		--light: #f8f9fa;
+		--dark: #212529;
+		--sidebar-width: 250px;
+	}
+
+	body {
+		font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+		background-color: #f5f7fb;
+		color: #333;
+	}
+
+	.dashboard-card {
+		transition: transform 0.3s, box-shadow 0.3s;
+		border-radius: 12px;
+		border: none;
+		overflow: hidden;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+	}
+
+		.dashboard-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+		}
+
+	.stat-card {
+		border-left: 4px solid var(--primary);
+	}
+
+		.stat-card.income {
+			border-left-color: var(--success);
+		}
+
+		.stat-card.properties {
+			border-left-color: var(--info);
+		}
+
+		.stat-card.tenants {
+			border-left-color: var(--warning);
+		}
+
+		.stat-card.pending {
+			border-left-color: var(--danger);
+		}
+
+	.navbar-brand {
+		font-weight: 700;
+		color: var(--primary);
+	}
+
+	.sidebar {
+		background: linear-gradient(180deg, #4a6fff 0%, #2a4fcf 100%);
+		color: white;
+		height: 100vh;
+		position: fixed;
+		width: var(--sidebar-width);
+		padding-top: 20px;
+	}
+
+		.sidebar .nav-link {
+			color: rgba(255, 255, 255, 0.85);
+			padding: 12px 20px;
+			margin: 6px 15px;
+			border-radius: 8px;
+			transition: all 0.3s;
+		}
+
+			.sidebar .nav-link:hover, .sidebar .nav-link.active {
+				background-color: rgba(255, 255, 255, 0.15);
+				color: white;
+			}
+
+			.sidebar .nav-link i {
+				margin-right: 10px;
+				width: 24px;
+				text-align: center;
+			}
+
+	.main-content {
+		margin-left: var(--sidebar-width);
+		padding: 30px;
+	}
+
+	.welcome-banner {
+		background: linear-gradient(120deg, #4361ee, #3a0ca3);
+		color: white;
+		border-radius: 16px;
+		padding: 25px;
+		margin-bottom: 30px;
+	}
+
+	.recent-activity {
+		list-style: none;
+		padding: 0;
+	}
+
+		.recent-activity li {
+			padding: 12px 0;
+			border-bottom: 1px solid #eee;
+		}
+
+			.recent-activity li:last-child {
+				border-bottom: none;
+			}
+
+	.chart-container {
+		background-color: white;
+		border-radius: 12px;
+		padding: 20px;
+		box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+	}
+
+	@@media (max-width: 992px) {
+		.sidebar {
+			width: 70px;
+			text-align: center;
+		}
+
+			.sidebar .nav-link span {
+				display: none;
+			}
+
+			.sidebar .nav-link i {
+				margin-right: 0;
+				font-size: 1.2rem;
+			}
+
+		.main-content {
+			margin-left: 70px;
+		}
+	}
+</style>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+	<div class="col-md-6 col-lg-3 mb-4">
+		<div class="card dashboard-card stat-card income">
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-center">
+					<div>
+						<h6 class="card-title text-muted">TOTAL Rent</h6>
+						<h3 class="fw-bold">$24,580</h3>
+						<p class="card-text text-success">
+							<i class="fas fa-arrow-up"></i> 12.5% since last month
+						</p>
+					</div>
+					<div class="bg-success p-3 rounded-circle">
+						<i class="fas fa-dollar-sign fa-2x text-white"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-6 col-lg-3 mb-4">
+		<div class="card dashboard-card stat-card properties">
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-center">
+					<div>
+						<h6 class="card-title text-muted">Total Showroom</h6>
+						<h3 class="fw-bold">18</h3>
+						<p class="card-text text-muted">
+							4 showrooms, 14 retail spaces
+						</p>
+					</div>
+					<div class="bg-info p-3 rounded-circle">
+						<i class="fas fa-building fa-2x text-white"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-6 col-lg-3 mb-4">
+		<div class="card dashboard-card stat-card tenants">
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-center">
+					<div>
+						<h6 class="card-title text-muted">Number of Employee</h6>
+						<h3 class="fw-bold">14</h3>
+						<p class="card-text text-success">
+							<i class="fas fa-arrow-up"></i> 2 new this month
+						</p>
+					</div>
+					<div class="bg-warning p-3 rounded-circle">
+						<i class="fas fa-users fa-2x text-white"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="col-md-6 col-lg-3 mb-4">
+		<div class="card dashboard-card stat-card pending">
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-center">
+					<div>
+						<h6 class="card-title text-muted">Rent Dues</h6>
+						<h3 class="fw-bold">5</h3>
+						<p class="card-text text-danger">
+							<i class="fas fa-exclamation-circle"></i> 3 payments overdue
+						</p>
+					</div>
+					<div class="bg-danger p-3 rounded-circle">
+						<i class="fas fa-clock fa-2x text-white"></i>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Charts and Recent Activity -->
+<div class="row">
+	<div class="col-lg-8 mb-4">
+		<div class="chart-container">
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<h5>Revenue Overview</h5>
+				<div>
+					<button class="btn btn-sm btn-outline-primary">Month</button>
+					<button class="btn btn-sm btn-light">Quarter</button>
+					<button class="btn btn-sm btn-light">Year</button>
+				</div>
+			</div>
+			<canvas id="revenueChart" height="250"></canvas>
+		</div>
+	</div>
+
+	<div class="col-lg-4 mb-4">
+		<div class="card dashboard-card">
+			<div class="card-body">
+				<h5 class="card-title">Recent Activities</h5>
+				<ul class="recent-activity">
+					<li>
+						<div class="d-flex align-items-center">
+							<div class="bg-success p-2 rounded-circle me-3">
+								<i class="fas fa-money-bill-wave text-white"></i>
+							</div>
+							<div>
+								<h6 class="mb-0">Payment Received</h6>
+								<small class="text-muted">From Fashion Retail Inc.</small>
+							</div>
+							<small class="ms-auto text-muted">2h ago</small>
+						</div>
+					</li>
+					<li>
+						<div class="d-flex align-items-center">
+							<div class="bg-info p-2 rounded-circle me-3">
+								<i class="fas fa-file-contract text-white"></i>
+							</div>
+							<div>
+								<h6 class="mb-0">New Lease Agreement</h6>
+								<small class="text-muted">Signed with TechGadgets Ltd.</small>
+							</div>
+							<small class="ms-auto text-muted">1d ago</small>
+						</div>
+					</li>
+					<li>
+						<div class="d-flex align-items-center">
+							<div class="bg-warning p-2 rounded-circle me-3">
+								<i class="fas fa-tools text-white"></i>
+							</div>
+							<div>
+								<h6 class="mb-0">Maintenance Request</h6>
+								<small class="text-muted">Plumbing issue at Unit 12B</small>
+							</div>
+							<small class="ms-auto text-muted">2d ago</small>
+						</div>
+					</li>
+					<li>
+						<div class="d-flex align-items-center">
+							<div class="bg-primary p-2 rounded-circle me-3">
+								<i class="fas fa-store text-white"></i>
+							</div>
+							<div>
+								<h6 class="mb-0">New Showroom Added</h6>
+								<small class="text-muted">Downtown location</small>
+							</div>
+							<small class="ms-auto text-muted">3d ago</small>
+						</div>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- Properties Table -->
+<div class="row">
+	<div class="col-12">
+		<div class="card dashboard-card">
+			<div class="card-body">
+				<div class="d-flex justify-content-between align-items-center mb-4">
+					<h5 class="card-title">Property Overview</h5>
+					<button class="btn btn-primary">
+						<i class="fas fa-plus me-2"></i>Add New Property
+					</button>
+				</div>
+				<div class="table-responsive">
+					<table class="table table-hover">
+						<thead>
+							<tr>
+								<th>Property</th>
+								<th>Type</th>
+								<th>Tenant</th>
+								<th>Monthly Rent</th>
+								<th>Status</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>Downtown Showroom</td>
+								<td>Showroom</td>
+								<td>Fashion Retail Inc.</td>
+								<td>$5,200</td>
+								<td><span class="badge bg-success">Occupied</span></td>
+								<td>
+									<button class="btn btn-sm btn-light"><i class="fas fa-eye"></i></button>
+									<button class="btn btn-sm btn-light"><i class="fas fa-edit"></i></button>
+								</td>
+							</tr>
+							<tr>
+								<td>Mall Unit 12B</td>
+								<td>Retail Space</td>
+								<td>TechGadgets Ltd.</td>
+								<td>$3,800</td>
+								<td><span class="badge bg-success">Occupied</span></td>
+								<td>
+									<button class="btn btn-sm btn-light"><i class="fas fa-eye"></i></button>
+									<button class="btn btn-sm btn-light"><i class="fas fa-edit"></i></button>
+								</td>
+							</tr>
+							<tr>
+								<td>Strip Mall Unit 5</td>
+								<td>Retail Space</td>
+								<td>Coffee Haven</td>
+								<td>$2,500</td>
+								<td><span class="badge bg-warning">Pending</span></td>
+								<td>
+									<button class="btn btn-sm btn-light"><i class="fas fa-eye"></i></button>
+									<button class="btn btn-sm btn-light"><i class="fas fa-edit"></i></button>
+								</td>
+							</tr>
+							<tr>
+								<td>High Street Showroom</td>
+								<td>Showroom</td>
+								<td>Auto Excellence</td>
+								<td>$6,700</td>
+								<td><span class="badge bg-success">Occupied</span></td>
+								<td>
+									<button class="btn btn-sm btn-light"><i class="fas fa-eye"></i></button>
+									<button class="btn btn-sm btn-light"><i class="fas fa-edit"></i></button>
+								</td>
+							</tr>
+							<tr>
+								<td>Plaza Unit 3C</td>
+								<td>Retail Space</td>
+								<td>-</td>
+								<td>$2,100</td>
+								<td><span class="badge bg-danger">Vacant</span></td>
+								<td>
+									<button class="btn btn-sm btn-light"><i class="fas fa-eye"></i></button>
+									<button class="btn btn-sm btn-light"><i class="fas fa-edit"></i></button>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+
+@code {
+
+	string StaffId = string.Empty;
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			StaffId = await _sessionService.GetItemAsync<string>("StaffId");
+			if (string.IsNullOrEmpty(StaffId))
+			{
+				nav.NavigateTo("/");
+			}
+		}
+	}
+}
+@*     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Revenue Chart
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            const revenueChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Rent Income',
+                        data: [18500, 20200, 18900, 21500, 19600, 22400, 21800, 23500, 24100, 22600, 21800, 24580],
+                        backgroundColor: '#4361ee',
+                        borderColor: '#3a0ca3',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        });
+    </script> *@
+

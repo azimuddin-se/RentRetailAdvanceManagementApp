@@ -1,0 +1,6 @@
+@RentRetailManagement.API_HostAddress = http://localhost:5230
+
+GET {{RentRetailManagement.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

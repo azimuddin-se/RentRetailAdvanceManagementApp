@@ -1,0 +1,114 @@
+﻿@page "/"
+@using RentRetailManagement.API.IService
+@using RentRetailManagement.BLL.Entity
+@inject IApiService _apiService;
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using RentRetailManagementApp.UI.Components.Layout
+@layout BlankLayout
+
+<div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('/Image/PaySpace.png');
+            background-size: cover;
+            background-position: center;
+            filter: blur(3px) opacity(0.7);
+            z-index: -1;">
+</div>
+
+<MudGrid Class="d-flex align-center justify-center" Style="height: 100vh; margin: 0;">
+
+	<MudItem xs="11" sm="8" md="6">
+
+		<MudCard Style="width:100%; max-width: 450px; margin: auto;">
+			<MudCardContent>
+				<div class="text-center mb-2">
+					<MudIcon Icon="@Icons.Material.Filled.Person" Color="MudBlazor.Color.Primary" Size="Size.Large" Class="mb-2" />
+					<MudText Typo="Typo.h4" Color="MudBlazor.Color.Primary" GutterBottom="true">Staff Login</MudText>
+				</div>
+
+				<MudForm @ref="loginForm" Model="loginEnt">
+					<MudGrid Spacing="1">
+						<MudItem xs="12">
+							<MudTextField @bind-Value="loginEnt.StaffId"
+										  Label="Staff ID"
+										  Variant="Variant.Outlined"
+										  Required="true"
+										  FullWidth="true"
+										  MaxLength="10"
+										  For="@(() => loginEnt.StaffId)" />
+						</MudItem>
+						<MudItem xs="12">
+							<MudTextField @bind-Value="loginEnt.Password"
+										  Label="Password"
+										  Variant="Variant.Outlined"
+										  InputType="@PasswordInput"
+										  Adornment="Adornment.End"
+										  AdornmentIcon="@PasswordInputIcon"
+										  OnAdornmentClick="TogglePassword"
+										  Required="true"
+										  FullWidth="true"
+										  MaxLength="30"
+										  For="@(() => loginEnt.Password)" />
+						</MudItem>
+						<MudItem xs="12" Class="mt-4">
+							<MudButton Variant="Variant.Filled"
+									   Color="MudBlazor.Color.Primary"
+									   OnClick="HandleLogin"
+									   FullWidth="true"
+									   Size="Size.Large"
+									   EndIcon="@Icons.Material.Filled.ArrowForward">
+								LOGIN
+							</MudButton>
+						</MudItem>
+						@if (!string.IsNullOrEmpty(errorMessage))
+						{
+							<MudItem xs="12">
+								<MudAlert Severity="Severity.Error">@errorMessage</MudAlert>
+							</MudItem>
+						}
+					</MudGrid>
+				</MudForm>
+			</MudCardContent>
+		</MudCard>
+	</MudItem>
+
+	<MudItem md="6" Class="d-none d-md-block">
+	</MudItem>
+
+</MudGrid>
+
+@code {
+	private MudForm loginForm;
+	private LoginEnt loginEnt = new();
+	private bool isPasswordVisible;
+	private InputType PasswordInput = InputType.Password;
+	private string PasswordInputIcon = Icons.Material.Filled.VisibilityOff;
+	string errorMessage;
+
+	private void TogglePassword()
+	{
+		isPasswordVisible = !isPasswordVisible;
+		PasswordInput = isPasswordVisible ? InputType.Text : InputType.Password;
+		PasswordInputIcon = isPasswordVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff;
+	}
+	private bool isValid = false;
+	private async Task HandleLogin()
+	{
+		await loginForm.Validate();
+
+		if (loginForm.IsValid)
+		{
+			//await _sessionService.SetItemAsync("UserType", 2);
+			await _sessionService.SetItemAsync("StaffId", loginEnt.StaffId);
+			isValid = await _apiService.ValidateAdminLoginAsync(loginEnt.StaffId, loginEnt.Password);
+			if (isValid)
+			{
+				nav.NavigateTo("/home", true);
+			}
+			else
+			{
+				errorMessage = "User is not verified.";				
+			}
+			//Snackbar.Add("User is not verified.", Severity.Error);
+		}
+	}
+}

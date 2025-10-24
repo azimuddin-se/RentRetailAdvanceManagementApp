@@ -1,0 +1,153 @@
+﻿@using Microsoft.AspNetCore.Authentication
+@using RentRetailManagement.API.IService
+@using RentRetailManagement.BLL.Entity
+@using RentRetailManagementApp.UI.Configuration
+@inherits LayoutComponentBase
+@inject IApiService _apiService
+@inject NavigationManager Navigation
+@inject IAuthenticationService AuthService
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="bb-page">
+    @if (navItems is not null)
+    {
+        <Sidebar @ref="sidebar"
+                 Title="PaySpace"
+                 Href="/home"
+                 IconName="IconName.Wallet"
+                 DataProvider="SidebarDataProvider" />
+    }
+    else
+    {
+        <!-- Optional: show a loading spinner or nothing -->
+        <div class="p-3 text-center text-muted">
+            <MudProgressCircular Indeterminate="true" Color="MudBlazor.Color.Primary" Size="Size.Small" />
+            <MudText Class="ms-2">Loading menu...</MudText>
+        </div>
+    }
+    <main>
+        <div class="bb-top-row px-3 d-flex align-items-center justify-content-between shadow-sm" style="background-color: #e6e6e6">
+            <div class="d-flex align-items-center">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" 
+                              Color="MudBlazor.Color.Inherit" 
+                              OnClick="ToggleSidebar" 
+                              Class="me-3" />
+                @* <MudText Typo="Typo.h6" Color="MudBlazor.Color.Primary" Class="mb-0">PaySpace Management System</MudText> *@
+            </div>
+            
+            <div class="d-flex align-items-center">
+                <!-- Notification Icon (Optional) -->
+                @* <MudIconButton Icon="@Icons.Material.Filled.Notifications"
+                               Color="MudBlazor.Color.Inherit"
+                               Class="me-2" /> *@
+                
+                <!-- Profile Dropdown -->
+                <MudMenu Position="Position.BottomEnd" Direction="Direction.Bottom" OffsetY="true">
+                    <ActivatorContent>
+                        <MudButton Variant="Variant.Text"
+                                   Color="MudBlazor.Color.Inherit"
+                                  EndIcon="@Icons.Material.Filled.ArrowDropDown"
+                                  Class="d-flex align-items-center text-capitalize">
+                            <MudAvatar Size="Size.Small" Color="MudBlazor.Color.Primary" Class="me-2">
+                                <MudIcon Icon="@Icons.Material.Filled.Person" Size="Size.Small" />
+                            </MudAvatar>
+                            <MudText Class="mb-0">@StaffId</MudText>
+                        </MudButton>
+                    </ActivatorContent>
+                    <ChildContent>
+                        <MudListItem T="string" Text="Profile" Icon="@Icons.Material.Filled.Person" />
+                        <MudDivider />
+                        <MudListItem T="string" Text="Staff ID" Icon="@Icons.Material.Filled.Badge" Disabled="true">
+                            <MudText Typo="Typo.body2" Color="MudBlazor.Color.Secondary" Class="ms-2">@StaffId</MudText>
+                        </MudListItem>
+                        <MudDivider />
+                        <MudListItem T="string" Text="Logout"
+                                     Icon="@Icons.Material.Filled.Logout" 
+                                    OnClick="Logout" IconColor="MudBlazor.Color.Error"
+                                     />
+                    </ChildContent>
+                </MudMenu>
+            </div>
+        </div>
+        <article class="content" style="background-color : #e6f7ff; padding: 5px !important;">
+            <div>
+                @Body
+            </div>
+        </article>
+    </main>
+</div>
+
+@code {	
+    private Sidebar? sidebar;
+    private int currentModuleId = 1;
+    private IEnumerable<NavItem>? navItems;
+    private List<(int ModuleId, string ModuleName)> modules = new();
+    private string StaffId = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNavItems(currentModuleId);
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            StaffId = await _sessionService.GetItemAsync<string>("StaffId");
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadNavItems(int moduleId)
+    {
+        var menus = await _apiService.GetAsync<List<SM_MenuTree>>("RentRetailManagmentContoller/GetMenus");
+        var items = new List<NavItem>();
+        foreach (var parent in menus.Where(x => x.ParentId == null))
+        {
+            items.Add(new NavItem
+            {
+                Id = parent.Id.ToString(),
+                Href = parent.Url,
+                IconName = parent.Icon,
+                Text = parent.TextEng
+            });
+            foreach (var child in menus.Where(c => c.ParentId == parent.Id))
+            {
+                items.Add(new NavItem
+                {
+                    Id = child.Id.ToString(),
+                    Href = child.Url,
+                    IconName = child.Icon,
+                    Text = child.TextEng,
+                    ParentId = parent.Id.ToString()
+                });
+            }
+        }
+        navItems = items;
+    }
+
+    private Task<SidebarDataProviderResult> SidebarDataProvider(SidebarDataProviderRequest request)
+    {
+        return Task.FromResult(request.ApplyTo(navItems ?? Enumerable.Empty<NavItem>()));
+    }
+
+    private void ToggleSidebar() => sidebar?.ToggleSidebar();
+
+    private async Task Logout()
+    {
+        // Clear session storage
+        await _sessionService.RemoveItemAsync("StaffId");
+        await _sessionService.RemoveItemAsync("UserType");
+        
+        // If you have an authentication service, call logout
+        // await AuthService.LogoutAsync();
+        
+        // Navigate to login page
+        Navigation.NavigateTo("/", true);
+    }
+}

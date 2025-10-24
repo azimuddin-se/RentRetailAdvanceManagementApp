@@ -1,0 +1,1353 @@
+﻿@page "/showroom-profile"
+@using RentRetailManagement.API.IService
+@using RentRetailManagementApp.UI.Configuration
+@using RentRetailManagement.BLL.Entity
+@using System.Text.RegularExpressions
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject IApiService _apiService;
+
+<style>
+	.my-6 {
+	margin-top: 7px !important;
+	margin-bottom: 7px !important;
+	border-top: 1px solid #712cf9 !important;
+	}
+
+	/* .mud-input-label {
+	font-weight: 550 !important;
+	} */
+</style>
+<PageTitle>Showroom Profile</PageTitle>
+<div>
+	<MudPaper Class="p-2">
+		<MudTabs Outlined="true">
+			@* <MudForm @ref="_formShowroomAllInfo"> *@
+			<MudForm @ref="_formShowroomInfo">
+				<MudGrid Class="compact-grid" Spacing="1">
+					<MudItem xs="12" md="2">
+						<MudNumericField Label="Showroom Id"
+						Variant="Variant.Filled"
+						Margin="Margin.Dense"
+						ReadOnly="isShowroomIdDisable"
+						Required="true"
+						Value="showroomProfile.ShowroomId"
+						ValueChanged="@((string value)=>OnShowroomIdChanged(value))" />
+					</MudItem>
+					<MudItem xs="12" md="4">
+						<MudTextField ReadOnly="isShowroomNameDisable" Variant="Variant.Filled" Margin="Margin.Dense" @bind-Value="showroomProfile.ShowroomName"
+						Label="Showroom Name" Required="true" For="@(() => showroomProfile.ShowroomName)" MaxLength="30" />
+					</MudItem>
+					<MudItem xs="12" md="3">
+						<MudSelect Variant="Variant.Filled" ReadOnly="isBusinessTypeDisable" Margin="Margin.Dense" Label="Business Type"
+						@bind-Value="showroomProfile.BusinessType" Clearable="true" Required="true">
+							@foreach (var bsType in BusinessTypeList)
+							{
+								<MudSelectItem Value="@bsType.Value">@bsType.Label</MudSelectItem>
+							}
+						</MudSelect>
+					</MudItem>
+					<MudItem xs="12" md="3">
+						<MudTextField Variant="Variant.Filled" ReadOnly="isFullAddressDisable" Margin="Margin.Dense"
+						@bind-Value="showroomProfile.FullAddress" Label="Address" Required="true" For="@(() => showroomProfile.FullAddress)"
+						MaxLength="30" />
+					</MudItem>
+					<MudItem xs="12" md="12">
+						<MudDivider DividerType="DividerType.Middle" Class="my-6" />
+					</MudItem>
+				</MudGrid>
+			</MudForm>
+			<MudTabPanel Text="Showroom Details" Icon="@Icons.Material.Filled.Store" OnClick="OnShowroomTabClicked">
+				<MudForm @ref="_formShowroomDetails">
+					<MudGrid Class="compact-grid" Spacing="1">
+						<MudItem xs="12" md="4">
+							<MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" Label="District"
+							Value="showroomProfile.District"
+							Clearable="true"
+							Required="true" ValueChanged="@((string value)=>OnDistrictChange(value))">
+								@foreach (var district in districtList)
+								{
+									<MudSelectItem Value="@district.Id">@district.Name</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudSelect Label="Thana" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.Thana"
+							Clearable="true"
+							Required="true">
+								@foreach (var thana in thanaList)
+								{
+									<MudSelectItem Value="@thana.Id">@thana.Name</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="showroomProfile.Area" Label="Area"
+							Required="true" For="@(() => showroomProfile.Area)" MaxLength="30" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Nearby Landmark" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.NearbyLandmark" Placeholder="Landmark" MaxLength="30" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Market Geo-location" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.MarketGeoLocation" Placeholder="Geo-location tag" MaxLength="30" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField Label="Average Daily Footfall" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.AverageDailyFootfall" Min="0" MaxLength="10" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField Label="Floor Space (sq. ft.)" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.FloorSpaceSqFt" Min="0" MaxLength="10" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField T="int?" Label="Number of Floors" Variant="Variant.Outlined" Margin="Margin.Dense"
+							MaxLength="10" Value="@showroomProfile.NumberOfFloors" ValueChanged="@((int? value) => OnFloorNumberChange(value))" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField Label="Total Square Feet" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.TotalSquareFeet" ReadOnly="true" MaxLength="20" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudDatePicker Editable="true"
+							Mask="@(new DateMask("dd/MM/yyyy"))"
+							DateFormat="dd/MM/yyyy"
+							Label="Agreement Start Date" @bind-Date="showroomProfile.AgreementStartDate"
+							Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudDatePicker Editable="true"
+							Mask="@(new DateMask("dd/MM/yyyy"))"
+							DateFormat="dd/MM/yyyy"
+							Label="Agreement End Date" @bind-Date="showroomProfile.AgreementEndDate"
+							Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudDatePicker Editable="true"
+							Mask="@(new DateMask("dd/MM/yyyy"))"
+							DateFormat="dd/MM/yyyy"
+							Label="Renewal/Expiry Date" @bind-Date="showroomProfile.RenewalExpiryDate"
+							Variant="Variant.Outlined" Margin="Margin.Dense" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudDatePicker Editable="true"
+							Mask="@(new DateMask("dd/MM/yyyy"))"
+							DateFormat="dd/MM/yyyy"
+							Label="Showroom Handover Date" @bind-Date="showroomProfile.OpeningDate"
+							Variant="Variant.Outlined" Margin="Margin.Dense" Required="true" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField Label="Notice Period (Months)" @bind-Value="showroomProfile.NoticePeriodMonths"
+							Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" MaxLength="20" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField Label="Advance Amount" @bind-Value="showroomProfile.AdvanceAgreementRent"
+							Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" MaxLength="20" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField Label="Development Cost" @bind-Value="showroomProfile.DevelopmentCost"
+							Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" MaxLength="20" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" Label="Payment Frequency"
+							@bind-Value="showroomProfile.PaymentFrequency" Clearable="true" Required="true">
+								@foreach (var frequencyType in PaymentFrequencyList)
+								{
+									<MudSelectItem Value="@frequencyType.Value">@frequencyType.Label</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" Label="Payment Event"
+							@bind-Value="showroomProfile.PaymentEvent" Clearable="true" Required="true">
+								@foreach (var PaymentEvent in PaymentEventList)
+								{
+									<MudSelectItem Value="@PaymentEvent.Value">@PaymentEvent.Label</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						@* <MudItem xs="12" md="12">
+							<MudDivider DividerType="DividerType.Middle" Class="my-6" />
+						</MudItem> *@
+						<MudItem xs="12">
+							<Card Style="width:100%;">
+								<CardHeader Style="background-color :#e6e6e6;">
+									Rent Escalation Clause
+								</CardHeader>
+								<CardBody Style="padding:4px;">
+									<MudForm @ref="_formRentEscalationDetails">
+										<MudGrid Class="compact-grid" Spacing="1">
+											<MudItem xs="12" md="4">
+												<MudNumericField Label="Monthly Rent Amount" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true"
+												Value="showroomProfile.escalationClause.MonthlyRentAmount" ValueChanged="@((string value)=>OnMonthlyRentAmountChanged(value))" />
+											</MudItem>
+											<MudItem xs="12" md="4">
+												<MudNumericField Label="Adjustment Amount from Advance" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true"
+												Value="showroomProfile.escalationClause.AdjustmentFromAdvance" ValueChanged="@((string value)=>OnAdjustmentAmountAvanceChanged(value))" />
+											</MudItem>
+											<MudItem xs="12" md="4">
+												<MudNumericField Label="Net Payable" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true"
+												@bind-Value="showroomProfile.escalationClause.NetPayable" ReadOnly="true" />
+											</MudItem>
+											<MudItem xs="12" md="4">
+												<MudNumericField Label="Rent Increment After Month" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true"
+												@bind-Value="showroomProfile.escalationClause.RentIncrementAfterMonth" />
+											</MudItem>
+											<MudItem xs="12" md="4">
+												<MudNumericField Label="Increment Amount" Variant="Variant.Outlined" Margin="Margin.Dense" Required="true"
+												Value="showroomProfile.escalationClause.IncrementAmount" ValueChanged="@((string value)=>OnIncrementAmountChanged(value))"
+												Adornment="Adornment.End" AdornmentText="%" />
+											</MudItem>
+											<MudItem xs="12" md="4">
+												<MudNumericField Label="Incremental Total Amount" Variant="Variant.Outlined" Margin="Margin.Dense"
+												@bind-Value="showroomProfile.escalationClause.IncrementalTotalAmount" ReadOnly="true" />
+											</MudItem>
+
+										</MudGrid>
+									</MudForm>
+								</CardBody>
+							</Card>
+						</MudItem>
+						@* <MudItem xs="12">
+							<MudTextField Label="Rent Escalation Clause" Variant="Variant.Outlined" Margin="Margin.Dense"
+							MaxLength="20" @bind-Value="showroomProfile.RentEscalationClause" Lines="2" Placeholder="Describe terms" />
+						</MudItem> *@
+						@* <MudItem xs="12" md="12">
+							<MudDivider DividerType="DividerType.Middle" Class="my-6" />
+						</MudItem> *@
+						<MudItem xs="12" md="3">
+							<MudCheckBox @bind-Value="showroomProfile.IsApprovedByHOD" Label="Approval from HOD" />
+						</MudItem>
+
+					</MudGrid>
+				</MudForm>
+				<MudItem xs="12">
+					<Card Style="width:100%;">
+						<CardHeader Style="background-color :#e6e6e6;">
+							Property Owner Info
+						</CardHeader>
+						<CardBody Style="padding:4px;">
+							<MudForm @ref="_formPropertyOwnerInfo">
+								<MudGrid Class="compact-grid" Spacing="1">
+									<MudItem xs="12" md="4">
+										<MudTextField Label="Property Owner Name" Variant="Variant.Outlined" Margin="Margin.Dense"
+										@bind-Value="showroomProfile.propertyOwnerInfo.PropertyOwnerName" MaxLength="20" Required="true" />
+									</MudItem>
+									<MudItem xs="12" md="4">
+										<MudTextField Label="Contact Number"
+										Variant="Variant.Outlined"
+										Margin="Margin.Dense"
+										MaxLength="11"
+										@bind-Value="showroomProfile.propertyOwnerInfo.ContactNumber"
+										InputType="InputType.Text"
+										Validation="@(new Func<string, IEnumerable<string>>(ValidateMobileNumber))"
+										Required="true" />
+									</MudItem>
+									<MudItem xs="12" md="4">
+										<MudTextField Label="NID / Tin Number" Variant="Variant.Outlined"
+										Margin="Margin.Dense" MaxLength="17"
+										@bind-Value="showroomProfile.propertyOwnerInfo.NIDOrTIN"
+										InputType="InputType.Text" Required="true" Pattern="^[0-9]*$"
+										Validation="@(new Func<string, IEnumerable<string>>(ValidateNumber))" />
+									</MudItem>
+
+									<MudItem xs="12" Class="text-end mt-4">
+										<MudButton Variant="Variant.Filled" OnClick="AddOwnerInfo" Color=" MudBlazor.Color.Primary">Add</MudButton>
+									</MudItem>
+									<MudItem xs="12">
+										<!-- Editable Table -->
+										<MudTable Items="@propertyOwnerList.Where(x => x.IsActive == 1)" Dense="true">
+											<HeaderContent>
+												<MudTh>Pr.Owner Name</MudTh>
+												<MudTh>Cntct Number</MudTh>
+												<MudTh>NID/Tin Number</MudTh>
+												<MudTh>Action</MudTh>
+											</HeaderContent>
+
+											<RowTemplate>
+												<MudTd DataLabel="Property Owner Name">@context.PropertyOwnerName</MudTd>
+												<MudTd DataLabel="Contact Number">@context.ContactNumber</MudTd>
+												<MudTd DataLabel="NID / Tin Number">@context.NIDOrTIN</MudTd>
+												<MudTd>
+													<MudIconButton Icon="@Icons.Material.Filled.Delete" Color="MudBlazor.Color.Error" OnClick="@(() => RemovePropertyOwnerInfo(context))" />
+												</MudTd>
+											</RowTemplate>
+										</MudTable>
+									</MudItem>
+									<MudItem xs="12" Class="text-end mt-4">
+										<MudButton Variant="Variant.Filled" OnClick="ShowProfileInfoSave" Color=" MudBlazor.Color.Primary">Save</MudButton>
+										<MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Error" OnClick="OnClearFormClick">Clear Form</MudButton>
+									</MudItem>
+								</MudGrid>
+							</MudForm>
+						</CardBody>
+					</Card>
+				</MudItem>
+			</MudTabPanel>
+			@* </MudForm> *@
+			<MudTabPanel Text="Payment Information" Icon="@Icons.Material.Filled.AccountBalance" OnClick="OnPaymentInfoTabClicked">
+				<MudForm @ref="_formPaymentInfo">
+					<MudGrid Class="compact-grid" Spacing="1">
+						<MudItem xs="12" md="4">
+							<MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" Label="Account Type"
+							ValueChanged="@((string value) =>OnAccountTypeChange(value))" Value="showroomProfile.paymentInfo.AccountType"
+							Clearable="true" Required="true" @bind-Text="showroomProfile.paymentInfo.AccountTypeName">
+								@foreach (var acType in AccountTypeList)
+								{
+									<MudSelectItem Value="@acType.Value">@acType.Label</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Account Name" Variant="Variant.Outlined" Margin="Margin.Dense"
+							MaxLength="20" @bind-Value="showroomProfile.paymentInfo.AccountName" Required="true" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Account Number" Variant="Variant.Outlined" Margin="Margin.Dense"
+							MaxLength="20" @bind-Value="showroomProfile.paymentInfo.BankAccountNumber"
+							InputType="InputType.Text" Required="true"
+							Validation="@(new Func<string, IEnumerable<string>>(ValidateNumber))" />
+						</MudItem>
+						@if (isBankType)
+						{
+							<MudItem xs="12" md="4">
+								<MudTextField Label="Bank Name" Variant="Variant.Outlined" Margin="Margin.Dense"
+								MaxLength="20" @bind-Value="showroomProfile.paymentInfo.BankName" />
+							</MudItem>
+							<MudItem xs="12" md="4">
+								<MudTextField Label="Branch Name" Variant="Variant.Outlined" Margin="Margin.Dense"
+								MaxLength="20" @bind-Value="showroomProfile.paymentInfo.BranchName" />
+							</MudItem>
+							<MudItem xs="12" md="4">
+								<MudTextField Label="Routing Number" Variant="Variant.Outlined" Margin="Margin.Dense"
+								MaxLength="10" @bind-Value="showroomProfile.paymentInfo.RoutingNumber"
+								Validation="@(new Func<string, IEnumerable<string>>(ValidateNumber))" />
+							</MudItem>
+						}
+
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Contact No" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="11"
+							@bind-Value="showroomProfile.paymentInfo.BNKPAYMContactNo" InputType="InputType.Text"
+							Validation="@(new Func<string, IEnumerable<string>>(ValidateMobileNumber))" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField Label="Payment Allocation" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.paymentInfo.RentAllocationPercent" Min="1" Max="100"
+							Adornment="Adornment.End" AdornmentText="%" Required="true" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Note" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.paymentInfo.Note" MaxLength="30"></MudTextField>
+						</MudItem>
+						<MudItem xs="12" Class="text-end mt-4">
+							<MudButton Variant="Variant.Filled" OnClick="AddPaymentInformation" Color=" MudBlazor.Color.Primary">Add</MudButton>
+						</MudItem>
+						<MudItem xs="12">
+							<!-- Table Section -->
+							<MudTable Items="@paymentInfoList.Where(x => x.IsActive == 1)" Dense="true" Class="mt-4" Bordered="true"
+							Outlined="true" Striped="true" ItemSize="40">
+								<HeaderContent>
+									<MudTh>Acct. Type</MudTh>
+									<MudTh>Acct. Name</MudTh>
+									<MudTh>Acct. Number</MudTh>
+									<MudTh>Bnk Name</MudTh>
+									<MudTh>Brnch Name</MudTh>
+									<MudTh>Routing Number</MudTh>
+									<MudTh>Cntct No</MudTh>
+									<MudTh>Rent Allocation</MudTh>
+									<MudTh>Action</MudTh>
+								</HeaderContent>
+								<RowTemplate>
+									<MudTd DataLabel="Acc. Type">@context.AccountTypeName</MudTd>
+									<MudTd DataLabel="Acc. Name">@context.AccountName</MudTd>
+									<MudTd DataLabel="Acc Number">@context.BankAccountNumber</MudTd>
+									<MudTd DataLabel="Bnk Name">@context.BankName</MudTd>
+									<MudTd DataLabel="Branch Name">@context.BranchName</MudTd>
+									<MudTd DataLabel="Routing Number">@context.RoutingNumber</MudTd>
+									<MudTd DataLabel="Cntnct No">@context.BNKPAYMContactNo</MudTd>
+									<MudTd DataLabel="Rent Allocation">@context.RentAllocationPercent</MudTd>
+									<MudTd>
+										<MudIconButton Icon="@Icons.Material.Filled.Delete" Color="MudBlazor.Color.Error" OnClick="@(() => RemovePaymentInformation(context))" />
+									</MudTd>
+								</RowTemplate>
+							</MudTable>
+						</MudItem>
+						<MudItem xs="12" Class="text-end mt-4">
+							<MudButton Variant="Variant.Filled" OnClick="PaymentInfoSave" Color=" MudBlazor.Color.Primary">Save</MudButton>
+							<MudButton Variant="Variant.Filled" OnClick="OnClearFormClick" Color="MudBlazor.Color.Error">Clear Form</MudButton>
+						</MudItem>
+					</MudGrid>
+				</MudForm>
+			</MudTabPanel>
+			<MudTabPanel Text="Showroom Users" Icon="@Icons.Material.Filled.Person" OnClick="OnShowroomUsersTabClicked">
+				<MudForm @ref="_formShowroomUsersInfo">
+					<MudGrid Class="compact-grid" Spacing="1">
+						<MudItem xs="12" md="4">
+							<MudSelect Label="Business Unit" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.BusinessUnit" Clearable="true" Required="true">
+								@foreach (var unit in BusinessUnitList)
+								{
+									<MudSelectItem Value="@unit.Value">@unit.Label</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Showroom Code" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.ShowroomCode" Required="true" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Party Code" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.PartyCode" Required="true" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Contact Person (Manager / Supervisor)" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.ContactPerson" Required="true" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Contact Number" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="11"
+							@bind-Value="showroomProfile.userInfo.UserContactNumber"
+							InputType="InputType.Text" Required="true"
+							Validation="@(new Func<string, IEnumerable<string>>(ValidateMobileNumber))" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Contact Email" Variant="Variant.Outlined" Margin="Margin.Dense" MaxLength="50"
+							@bind-Value="showroomProfile.userInfo.UserContactEmail" InputType="InputType.Email" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Showroom Size (SFT)" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.ShowroomSize" InputType="InputType.Number"
+							Required="true" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Number of Employees Assigned" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.NumberOfEmployees" InputType="InputType.Number"
+							Required="true" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Acct. GL Code" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.ERPLocationCode" Required="true" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudSelect Label="Payment Type" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.PaymentType" Clearable="true" Required="true">
+								@foreach (var paymentType in PaymentTypeList)
+								{
+									<MudSelectItem Value="@paymentType.Value">@paymentType.Label</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudNumericField Label="Payment Allocation" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.UserPaymentAllocationPercent" Min="1" Max="100"
+							Adornment="Adornment.End" AdornmentText="%" Required="true" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Remarks" Variant="Variant.Outlined" Margin="Margin.Dense"
+							@bind-Value="showroomProfile.userInfo.UserInfoRemarks" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" Label="Payee Bank"
+									   ValueChanged="@((string value)=>OnPayeeBankChanged(value))" OnClearButtonClick="OnPayeeBankClearButtonClicked"
+									   Value="showroomProfile.userInfo.PayeeBank" Clearable="true" Required="true">
+								@foreach (var PayeeBank in PayeeBankList)
+								{
+									<MudSelectItem Value="@PayeeBank.Value">@PayeeBank.Label</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						<MudItem xs="12" Class="text-end mt-4">
+							<MudButton Disabled="isUserInfoSaveBtnDisable" Variant="Variant.Filled" OnClick="AddUserInfo" Color=" MudBlazor.Color.Primary">Add</MudButton>
+						</MudItem>
+						<MudItem xs="12">
+
+
+							<!-- Table Section -->
+							<MudTable Items="@userInfoList.Where(x => x.IsActive == 1)" Dense="true" Class="mt-4" HorizontalScrollbar="true" Bordered="true"
+							Outlined="true" Striped="true">
+								<HeaderContent>
+									<MudTh>B.Unit</MudTh>
+									<MudTh>Shwrm Code</MudTh>
+									<MudTh>Party Code</MudTh>
+									<MudTh>Cntct Person</MudTh>
+									<MudTh>Cntct Number</MudTh>
+									<MudTh>Cntct Email</MudTh>
+									<MudTh>Shwrm Size</MudTh>
+									<MudTh>Emp. Assign</MudTh>
+									<MudTh>GL Code</MudTh>
+									<MudTh>Pmnt Allocation</MudTh>
+									<MudTh>Pmnt Type</MudTh>
+									<MudTh>Remarks</MudTh>
+									<MudTh>Action</MudTh>
+								</HeaderContent>
+								<RowTemplate>
+									<MudTd DataLabel="B.Unit">@context.BusinessUnitName</MudTd>
+									<MudTd DataLabel="Shwrm Code">@context.ShowroomCode</MudTd>
+									<MudTd DataLabel="Party Code">@context.PartyCode</MudTd>
+									<MudTd DataLabel="Cntct Person">@context.ContactPerson</MudTd>
+									<MudTd DataLabel="Cntct Number">@context.UserContactNumber</MudTd>
+									<MudTd DataLabel="Cntct Email">@context.UserContactEmail</MudTd>
+									<MudTd DataLabel="Shwrm Size">@context.ShowroomSize</MudTd>
+									<MudTd DataLabel="Emp. Assign">@context.NumberOfEmployees</MudTd>
+									<MudTd DataLabel="GL Code">@context.ERPLocationCode</MudTd>
+									<MudTd DataLabel="Pmnt Allocation">@context.UserPaymentAllocationPercent</MudTd>
+									<MudTd DataLabel="Pmnt Type">@context.PaymentTypeName</MudTd>
+									<MudTd DataLabel="Remarks">@context.UserInfoRemarks</MudTd>
+									<MudTd>
+										<MudIconButton Icon="@Icons.Material.Filled.Delete" Color="MudBlazor.Color.Error" OnClick="@(() => RemoveUserInfo(context))" />
+									</MudTd>
+								</RowTemplate>
+							</MudTable>
+						</MudItem>
+						
+						<MudItem xs="12" Class="text-end mt-4">
+							<MudButton  Variant="Variant.Filled" OnClick="ShowroomUsersInfoSave" Color=" MudBlazor.Color.Primary">Save</MudButton>
+							<MudButton Variant="Variant.Filled" OnClick="OnClearFormClick" Color="MudBlazor.Color.Error">Clear Form</MudButton>
+						</MudItem>
+					</MudGrid>
+				</MudForm>
+			</MudTabPanel>
+			@* <MudTabPanel Text="Payment History" Icon="@Icons.Material.Filled.Payments" OnClick="OnPaymentHistoryTabClicked">
+				<MudForm @ref="_formPaymentHistoryInfo">
+					<MudGrid Class="compact-grid" Spacing="1">
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Monthly Rent Amount" Variant="Variant.Outlined" Margin="Margin.Dense"
+										  @bind-Value="showroomProfile.rentPaymentInfo.MonthlyRentAmount" InputType="InputType.Number" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Adjustment Amount from Advance" Variant="Variant.Outlined" Margin="Margin.Dense"
+										  @bind-Value="showroomProfile.rentPaymentInfo.AdjustmentFromAdvance" InputType="InputType.Number" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Net Payable" Variant="Variant.Outlined" Margin="Margin.Dense"
+										  @bind-Value="showroomProfile.rentPaymentInfo.NetPayable" InputType="InputType.Number" />
+						</MudItem>
+						<!-- Second Row: 3 fields -->
+						<MudItem xs="12" md="4">
+							<MudTextField Label="IF Joint Venture (JV Amount)" Variant="Variant.Outlined" Margin="Margin.Dense"
+										  @bind-Value="showroomProfile.rentPaymentInfo.JointVentureAmount" InputType="InputType.Number" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Rent Increment Clause (e.g., +10% every 3 years)" Variant="Variant.Outlined" Margin="Margin.Dense"
+										  @bind-Value="showroomProfile.rentPaymentInfo.RentIncrementClause" />
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Due Date for Payment (e.g., 1st of every month)" Variant="Variant.Outlined" Margin="Margin.Dense"
+										  @bind-Value="showroomProfile.rentPaymentInfo.PaymentDueDate" />
+						</MudItem>
+						<!-- Third Row: Payment Status Dropdown -->
+						<MudItem xs="12" md="4">
+							<MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" Label="Payment Status"
+									   @bind-Value="showroomProfile.rentPaymentInfo.PaymentStatus" Clearable="true" Required="true">
+								@foreach (var PaymentStatus in PaymentStatusList)
+								{
+									<MudSelectItem Value="@PaymentStatus.Value">@PaymentStatus.Label</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Total Amount Paid (Year-to-date)" Variant="Variant.Outlined" Margin="Margin.Dense"
+										  @bind-Value="showroomProfile.rentPaymentInfo.TotalAmountPaidYTD"
+										  InputType="InputType.Number" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudTextField Label="Last Payment Reference / Transaction ID" Variant="Variant.Outlined"
+										  Margin="Margin.Dense"
+										  @bind-Value="showroomProfile.rentPaymentInfo.LastPaymentReference" />
+						</MudItem>
+
+						<!-- Checkboxes for auto-generation and tracking -->
+						<MudItem xs="12" md="4">
+							<MudCheckBox @bind-Value="showroomProfile.rentPaymentInfo.AutoGeneratePaymentSchedules" Label="Auto-generate payment schedules" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudCheckBox @bind-Value="showroomProfile.rentPaymentInfo.TrackOverdueRent" Label="Track overdue rent" />
+						</MudItem>
+
+						<MudItem xs="12" md="4">
+							<MudCheckBox @bind-Value="showroomProfile.rentPaymentInfo.ApprovalRequiredBeforePayment" Label="Approval Required Before Payment" />
+						</MudItem>
+						<MudItem xs="12" Class="text-end mt-4">
+							<MudButton Variant="Variant.Filled" OnClick="ShowProfileInfoSave" Color=" MudBlazor.Color.Primary">Save</MudButton>
+							<MudButton Variant="Variant.Filled" Color="MudBlazor.Color.Error">Clear Form</MudButton>
+						</MudItem>
+					</MudGrid>
+				</MudForm>
+			</MudTabPanel> *@
+
+			<MudTabPanel Text="Attachment" Icon="@Icons.Material.Filled.AttachFile" OnClick="OnAttachmentTabClicked">
+				<MudForm @ref="_formAttachmentInfo">
+					<MudGrid Class="compact-grid" Spacing="1">
+						<MudItem xs="12" md="4">
+							<MudSelect Variant="Variant.Outlined" Margin="Margin.Dense" Label="Category" ValueChanged="@((string value)=> OnUploadCategoryListChanged(value))"
+							Value="showroomProfile.uploadFileInfo.Category" Clearable="true" Required="true" OnClearButtonClick="OnUploadClearButtonClicked">
+								@foreach (var category in CategoryList)
+								{
+									<MudSelectItem Value="@category.Value">@category.Label</MudSelectItem>
+								}
+							</MudSelect>
+						</MudItem>
+						@* Disabled="isDisableBrowseFile" *@
+						<MudItem xs="12" md="4" Class="d-flex align-items-center">
+							<MudFileUpload T="IBrowserFile" OnFilesChanged="OnFileSelected" Disabled="isUploadDisable">
+								<ActivatorContent>
+									<MudButton Variant="Variant.Filled"
+									Color="MudBlazor.Color.Primary"
+									StartIcon="@Icons.Material.Filled.CloudUpload">
+										Upload
+									</MudButton>
+								</ActivatorContent>
+							</MudFileUpload>
+						</MudItem>
+						<MudItem xs="12">
+							<MudTable Items="@uploadedFileList.Where(x => x.IsActive == 1)" Dense="true" Hover="true" Bordered="true" Striped="true">
+								<HeaderContent>
+									<MudTh>File Name</MudTh>
+									<MudTh>Category</MudTh>
+									<MudTh>Files</MudTh>
+									<MudTh>Action</MudTh>
+								</HeaderContent>
+								<RowTemplate>
+									<MudTd DataLabel="File Name">@context.FileName</MudTd>
+									<MudTd DataLabel="Category">@context.CategoryName</MudTd>
+									<MudTd DataLabel="Files">
+										<MudIconButton Icon="fa-solid fa-eye"
+										Color="MudBlazor.Color.Primary"
+										Target="_blank"
+										Href="@context.FilePath"
+										Link="true"
+										Title="Open" />
+									</MudTd>
+									<MudTd>
+										<MudIconButton Icon="@Icons.Material.Filled.Delete" Color="MudBlazor.Color.Error" OnClick="@(() => RemoveUploadedFileInfo(context))" />
+									</MudTd>
+								</RowTemplate>
+							</MudTable>
+						</MudItem>
+
+						@* <MudItem xs="12" md="4">
+							<RealTimeMap height="460px" width="620px"></RealTimeMap>
+						</MudItem> *@
+						<MudItem xs="12" Class="text-end mt-4">
+							<MudButton Variant="Variant.Filled" OnClick="UploadFileListSave" Color=" MudBlazor.Color.Primary">Save</MudButton>
+							<MudButton Variant="Variant.Filled" OnClick="OnClearFormClick" Color="MudBlazor.Color.Error">Clear Form</MudButton>
+						</MudItem>
+					</MudGrid>
+				</MudForm>
+			</MudTabPanel>
+		</MudTabs>
+	</MudPaper>
+</div>
+
+@code {
+	SM_ShowroomProfile showroomProfile = new SM_ShowroomProfile();
+	private List<SM_ShowroomProfile> showroomProfileList = new List<SM_ShowroomProfile>();
+	private List<SM_PropertyOwnerInfo> propertyOwnerList = new List<SM_PropertyOwnerInfo>();
+	private List<SM_PaymentInfo> paymentInfoList = new List<SM_PaymentInfo>();
+	private List<SM_UploadedFile> uploadedFileList = new List<SM_UploadedFile>();
+	private readonly Regex bangladeshiMobileRegex = new Regex(@"^01[3-9]\d{8}$");
+	bool isBankType = false;
+	private SM_ShowroomProfile backupProfile;
+
+	public class CommonDropdown
+	{
+		public string Value { get; set; }
+		public string Label { get; set; }
+	}
+	private List<CommonDropdown> BusinessTypeList = new()
+	{
+		new CommonDropdown { Value = "1", Label="Retail" },
+		new CommonDropdown { Value = "2", Label="Wholesale" },
+		new CommonDropdown { Value = "3", Label="Online" },
+		new CommonDropdown { Value = "4", Label="Manufacturer" }
+	};
+	private List<CommonDropdown> AccountTypeList = new()
+	{
+		new CommonDropdown { Value = "1", Label="CASH" },
+		new CommonDropdown { Value = "2", Label="CHEQUE" },
+		new CommonDropdown { Value = "3", Label="BEFTN" },
+		new CommonDropdown { Value = "4", Label="RTGS" },
+		new CommonDropdown { Value = "5", Label="BKash" },
+		new CommonDropdown { Value = "6", Label="Nagad" }
+	};
+	private List<CommonDropdown> PaymentFrequencyList = new()
+	{
+		new CommonDropdown { Value = "1", Label="Monthly" },
+		new CommonDropdown { Value = "2", Label="Quaterly" },
+		new CommonDropdown { Value = "3", Label="Yearly" }
+	};
+	private List<CommonDropdown> PaymentStatusList = new()
+	{
+		new CommonDropdown { Value = "1", Label="Paid" },
+		new CommonDropdown { Value = "2", Label="Pending" },
+		new CommonDropdown { Value = "3", Label="Overdue" }
+	};
+
+	private List<CommonDropdown> PayeeBankList = new()
+	{
+		new CommonDropdown { Value = "1", Label="Brac Bank Ltd." }
+	};
+	private List<CommonDropdown> PaymentTypeList = new()
+	{
+		new CommonDropdown { Value = "1", Label="Rent" },
+		new CommonDropdown { Value = "2", Label="Utility" }
+	};
+	private List<CommonDropdown> PaymentEventList = new()
+	{
+		new CommonDropdown { Value = "1", Label="Start of Month" },
+		new CommonDropdown { Value = "2", Label="End of Month" }
+	};
+	private List<CommonDropdown> CategoryList = new()
+	{
+		new CommonDropdown { Value = "1", Label="Aggrement" },
+		new CommonDropdown { Value = "2", Label="Others" }
+	};
+
+	private List<CommonDropdown> ThanaList = new()
+	{
+		new CommonDropdown { Value = "1", Label="Mirpur" }
+	};
+	private List<CommonDropdown> BusinessUnitList = new()
+	{
+		new CommonDropdown{Value = "1", Label="Best Buy" },
+		new CommonDropdown{Value = "2", Label="Vision Emporium"},
+		new CommonDropdown{Value = "3", Label="Retail Emporium"},
+		new CommonDropdown{Value = "4", Label="Duranta Sports"},
+	};
+	private List<Thana> thanaList = new List<Thana>();
+	private List<District> districtList = new List<District>();
+	bool isFullAddressDisable = false;
+	bool isBusinessTypeDisable = false;
+	bool isShowroomNameDisable = false;
+	bool isShowroomIdDisable = false;
+	bool isUploadDisable = false;
+	bool isUserInfoSaveBtnDisable = false;
+	private MudForm _formShowroomAllInfo;
+	private MudForm _formShowroomDetails;
+	private MudForm _formShowroomInfo;
+	private MudForm _formPropertyOwnerInfo;
+	private MudForm _formPaymentInfo;
+	private MudForm _formShowroomUsersInfo;
+	private MudForm _formPaymentHistoryInfo;
+	private MudForm _formAttachmentInfo;
+	private MudForm _formRentEscalationDetails;
+
+	// form.Validate()
+	// form.ResetAsync()
+	string StaffId = string.Empty;
+	protected override async Task OnInitializedAsync()
+	{
+		isUploadDisable = true;
+		isUserInfoSaveBtnDisable = true;
+		await GetDistrictList();
+		showroomProfile.escalationClause = new SM_EscalationClause();
+		showroomProfile.propertyOwnerInfo = new SM_PropertyOwnerInfo();
+	}
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			StaffId = await _sessionService.GetItemAsync<string>("StaffId");
+			if (string.IsNullOrEmpty(StaffId))
+			{
+				nav.NavigateTo("/");
+			}
+		}
+	}
+	private async Task AddOwnerInfo()
+	{
+		_formPropertyOwnerInfo.Validate();
+		if (_formPropertyOwnerInfo.IsValid)
+		{
+			if (!string.IsNullOrWhiteSpace(showroomProfile.propertyOwnerInfo.PropertyOwnerName))
+			{
+				propertyOwnerList.Add(new SM_PropertyOwnerInfo
+					{
+						PropertyOwnerName = showroomProfile.propertyOwnerInfo.PropertyOwnerName,
+						ContactNumber = showroomProfile.propertyOwnerInfo.ContactNumber,
+						NIDOrTIN = showroomProfile.propertyOwnerInfo.NIDOrTIN,
+						CreatedBy = StaffId,
+						UpdatedBy = StaffId,
+						IsActive = 1
+					});
+
+				showroomProfile.propertyOwnerInfo = new SM_PropertyOwnerInfo();
+			}
+		}
+		else
+		{
+			Snackbar.Add("Please complete all required fields!", Severity.Error);
+		}
+		StateHasChanged();
+	}
+
+	private async Task ShowProfileInfoSave()
+	{
+		try
+		{
+			_formRentEscalationDetails.Validate();
+			_formShowroomDetails.Validate();
+			_formShowroomInfo.Validate();
+
+			//_formShowroomAllInfo.Validate();
+			if (_formRentEscalationDetails.IsValid && _formShowroomDetails.IsValid && _formShowroomInfo.IsValid && propertyOwnerList.Count > 0)
+			{
+				if (propertyOwnerList.Count > 0)
+				{
+					showroomProfile.propertyOwnerList = propertyOwnerList;
+				}
+				showroomProfile.CreatedBy = StaffId;
+				showroomProfile.UpdatedBy = StaffId;
+				var request = new ApiRequest<SM_ShowroomProfile>
+					{
+						Flag = "",
+						Data = showroomProfile,
+						RequestedBy = "AdminUser" // optional
+					};
+				showroomProfile = await _apiService.PostAsync<ApiRequest<SM_ShowroomProfile>, SM_ShowroomProfile>("RentRetailManagmentContoller/SaveShowroomProfileData", request);
+				if (string.IsNullOrEmpty(showroomProfile.ErrorMsg))
+				{
+					Snackbar.Add("Saved Sucessfully!", Severity.Success);
+				}
+				else
+				{
+					Snackbar.Add($"error {showroomProfile.ErrorMsg}!", Severity.Error);
+				}
+			}
+			else
+			{
+				Snackbar.Add("Please complete all required fields!", Severity.Error);
+			}
+		}
+		catch (Exception ex)
+		{
+			Snackbar.Add($"error {ex.Message}!", Severity.Error);
+		}
+	}
+
+	private void RemovePropertyOwnerInfo(SM_PropertyOwnerInfo profile)
+	{
+		var itemToUpdate = propertyOwnerList.FirstOrDefault(pol => pol.Id == profile.Id);
+		if (itemToUpdate != null)
+		{
+			itemToUpdate.IsActive = 0;
+			itemToUpdate.isDelete = true;
+			itemToUpdate.UpdatedBy = StaffId;
+			StateHasChanged();
+		}
+		StateHasChanged();
+	}
+	private void RemovePaymentInformation(SM_PaymentInfo profile)
+	{
+		//paymentInfoList.Remove(profile);
+		// paymentInfoList.ForEach(pol =>
+		// {
+		// 	pol.IsActive = (pol.Id == profile.Id ? 0 : pol.IsActive);
+		// 	pol.isDelete = (pol.Id == profile.Id ? true : pol.isDelete);
+		// });
+		var itemToUpdate = paymentInfoList.FirstOrDefault(pol => pol.Id == profile.Id);
+		if (itemToUpdate != null)
+		{
+			itemToUpdate.IsActive = 0;
+			itemToUpdate.isDelete = true;
+			itemToUpdate.UpdatedBy = StaffId;
+			StateHasChanged();
+		}
+	}
+	private void RemoveUploadedFileInfo(SM_UploadedFile uploadedFile)
+	{
+		var itemToUpdate = uploadedFileList.FirstOrDefault(pol => pol.Id == uploadedFile.Id);
+
+		if (itemToUpdate != null)
+		{
+			itemToUpdate.IsActive = 0;
+			itemToUpdate.isDelete = true;
+			itemToUpdate.UpdatedBy = StaffId;
+			StateHasChanged();
+		}
+	}
+	private async Task OnFileSelected(InputFileChangeEventArgs e)
+	{
+		var file = e.File;
+		if (file != null)
+		{
+			// Save to wwwroot/Upload
+			var path = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Upload", file.Name);
+			using (var stream = file.OpenReadStream())
+			using (var fs = new FileStream(path, FileMode.Create))
+			{
+				await stream.CopyToAsync(fs);
+			}
+
+			// Add to list with relative path for browser access
+			uploadedFileList.Add(new SM_UploadedFile
+				{
+					FileName = file.Name,
+					Category = showroomProfile.uploadFileInfo.Category,
+					CategoryName = CategoryList.Find(x => x.Value == showroomProfile.uploadFileInfo.Category).Label,
+					FilePath = $"/Upload/{file.Name}",
+					CreatedBy = StaffId,
+					UpdatedBy = StaffId,
+					IsActive = 1
+				});
+		}
+	}
+	private void OnFloorNumberChange(int? item)
+	{
+		showroomProfile.NumberOfFloors = item;
+		showroomProfile.TotalSquareFeet = showroomProfile.FloorSpaceSqFt * Convert.ToDouble(showroomProfile.NumberOfFloors);
+	}
+	private void OnAccountTypeChange(string item)
+	{
+		if (!string.IsNullOrEmpty(item))
+		{
+			showroomProfile.paymentInfo.AccountType = item;
+			if (showroomProfile.paymentInfo.AccountType == "3" || showroomProfile.paymentInfo.AccountType == "4")
+			{
+				isBankType = true;
+			}
+			else
+			{
+				showroomProfile.paymentInfo.BankName = string.Empty;
+				showroomProfile.paymentInfo.BranchName = string.Empty;
+				showroomProfile.paymentInfo.RoutingNumber = string.Empty;
+				isBankType = false;
+			}
+		}
+	}
+	private async Task AddPaymentInformation()
+	{
+		_formPaymentInfo.Validate();
+		if (_formPaymentInfo.IsValid)
+		{
+			paymentInfoList.Add(new SM_PaymentInfo
+				{
+					AccountType = showroomProfile.paymentInfo.AccountType,
+					AccountTypeName = AccountTypeList.Find(x => x.Value == showroomProfile.paymentInfo.AccountType).Label,
+					AccountName = showroomProfile.paymentInfo.AccountName,
+					BankAccountNumber = showroomProfile.paymentInfo.BankAccountNumber,
+					BankName = showroomProfile.paymentInfo.BankName,
+					BranchName = showroomProfile.paymentInfo.BranchName,
+					RoutingNumber = showroomProfile.paymentInfo.RoutingNumber,
+					BNKPAYMContactNo = showroomProfile.paymentInfo.BNKPAYMContactNo,
+					RentAllocationPercent = showroomProfile.paymentInfo.RentAllocationPercent,
+					CreatedBy = StaffId,
+					UpdatedBy = StaffId,
+					IsActive = 1
+				});
+
+			showroomProfile.paymentInfo = new(); // clear form after adding
+		}
+		else
+		{
+			Snackbar.Add("Please complete all required fields!", Severity.Error);
+		}
+	}
+	private void ClearPaymentInfo()
+	{
+		showroomProfile.paymentInfo = new SM_PaymentInfo();
+	}
+	private List<SM_UserInfo> userInfoList = new();
+	private async Task AddUserInfo()
+	{
+		_formShowroomUsersInfo.Validate();
+		if (_formShowroomUsersInfo.IsValid)
+		{
+			userInfoList.Add(new SM_UserInfo
+				{
+					BusinessUnit = showroomProfile.userInfo.BusinessUnit,
+					BusinessUnitName = BusinessUnitList.Find(x => x.Value == showroomProfile.userInfo.BusinessUnit).Label,
+					ShowroomCode = showroomProfile.userInfo.ShowroomCode,
+					PartyCode = showroomProfile.userInfo.PartyCode,
+					ContactPerson = showroomProfile.userInfo.ContactPerson,
+					UserContactNumber = showroomProfile.userInfo.UserContactNumber,
+					UserContactEmail = showroomProfile.userInfo.UserContactEmail,
+					ShowroomSize = showroomProfile.userInfo.ShowroomSize,
+					NumberOfEmployees = showroomProfile.userInfo.NumberOfEmployees,
+					ERPLocationCode = showroomProfile.userInfo.ERPLocationCode,
+					UserPaymentAllocationPercent = showroomProfile.userInfo.UserPaymentAllocationPercent,
+					PaymentType = showroomProfile.userInfo.PaymentType,
+					PaymentTypeName = PaymentTypeList.Find(x => x.Value == showroomProfile.userInfo.PaymentType).Label,
+					UserInfoRemarks = showroomProfile.userInfo.UserInfoRemarks,
+					PayeeBank = showroomProfile.userInfo.PayeeBank,
+					CreatedBy = StaffId,
+					UpdatedBy = StaffId,
+					IsActive = 1
+				});
+
+			showroomProfile.userInfo = new(); // Reset form
+		}
+		else
+		{
+			Snackbar.Add("Please complete all required fields!", Severity.Error);
+		}
+	}
+	private void ClearUserInfo()
+	{
+		showroomProfile.userInfo = new(); // Reset form
+	}
+	private void RemoveUserInfo(SM_UserInfo profile)
+	{
+		var itemToUpdate = userInfoList.FirstOrDefault(pol => pol.Id == profile.Id);
+		if (itemToUpdate != null)
+		{
+			itemToUpdate.IsActive = 0;
+			itemToUpdate.isDelete = true;
+			itemToUpdate.UpdatedBy = StaffId;
+			StateHasChanged();
+		}
+	}
+	private async void OnShowroomTabClicked()
+	{
+		isFullAddressDisable = false;
+		isBusinessTypeDisable = false;
+		isShowroomNameDisable = false;
+		isShowroomIdDisable = false;
+
+	}
+	private async void OnPaymentInfoTabClicked()
+	{
+		isFullAddressDisable = true;
+		isBusinessTypeDisable = true;
+		isShowroomNameDisable = true;
+		isShowroomIdDisable = true;
+
+
+	}
+	private async void OnShowroomUsersTabClicked()
+	{
+		isFullAddressDisable = true;
+		isBusinessTypeDisable = true;
+		isShowroomNameDisable = true;
+		isShowroomIdDisable = true;
+	}
+	private async void OnPaymentHistoryTabClicked()
+	{
+		isFullAddressDisable = true;
+		isBusinessTypeDisable = true;
+		isShowroomNameDisable = true;
+		isShowroomIdDisable = true;
+	}
+	private async void OnAttachmentTabClicked()
+	{
+		isFullAddressDisable = true;
+		isBusinessTypeDisable = true;
+		isShowroomNameDisable = true;
+		isShowroomIdDisable = true;
+
+	}
+	private async Task PaymentInfoSave()
+	{
+		if (paymentInfoList.Sum(x => Convert.ToDecimal(x.RentAllocationPercent)) != 100)
+		{
+			Snackbar.Add("Please ensure the total rent allocation is exactly 100%!", Severity.Error);
+			return;
+		}
+		else
+		{
+			if (paymentInfoList.Count > 0 && !string.IsNullOrEmpty(showroomProfile.ShowroomId))
+			{
+				if (await CheckShowroomId())
+				{
+					var request = new ApiRequest<List<SM_PaymentInfo>>
+						{
+							Flag = "",
+							Data = paymentInfoList,
+							RequestedBy = showroomProfile.ShowroomId
+						};
+					paymentInfoList = await _apiService.PostAsync<ApiRequest<List<SM_PaymentInfo>>, List<SM_PaymentInfo>>("RentRetailManagmentContoller/SavePaymentInfoList", request);
+
+					//paymentInfoList = _sm_repo.SavePaymentInfoList(paymentInfoList, showroomProfile.ShowroomId);
+					Snackbar.Add("Payment Information saved successfully!", Severity.Success);
+				}
+				else
+				{
+					Snackbar.Add("Save Showroom info before saving other data!!", Severity.Error);
+				}
+			}
+			else
+			{
+				Snackbar.Add("No data found!", Severity.Error);
+			}
+		}
+	}
+	private async Task<bool> CheckShowroomId()
+	{
+		var request1 = new ApiRequest<string>
+			{
+				Flag = "",
+				Data = showroomProfile.ShowroomId,
+				RequestedBy = ""
+			};
+		SM_ShowroomProfile existingShowroomProfile = await _apiService.PostAsync<ApiRequest<string>, SM_ShowroomProfile>("RentRetailManagmentContoller/CheckShowroomId", request1);
+
+		return !string.IsNullOrEmpty(existingShowroomProfile?.ShowroomId);
+	}
+	private async Task UploadFileListSave()
+	{
+		if (uploadedFileList.Count > 0 && !string.IsNullOrEmpty(showroomProfile.ShowroomId))
+		{
+			if (await CheckShowroomId())
+			{
+				var request = new ApiRequest<List<SM_UploadedFile>>
+					{
+						Flag = "",
+						Data = uploadedFileList,
+						RequestedBy = showroomProfile.ShowroomId
+					};
+				uploadedFileList = await _apiService.PostAsync<ApiRequest<List<SM_UploadedFile>>, List<SM_UploadedFile>>("RentRetailManagmentContoller/SaveUploadFileList", request);
+
+				//paymentInfoList = _sm_repo.SavePaymentInfoList(paymentInfoList, showroomProfile.ShowroomId);
+				Snackbar.Add("Attachment saved successfully!", Severity.Success);
+			}
+			else
+			{
+				Snackbar.Add("Save Showroom info before saving other data!!", Severity.Error);
+			}
+		}
+		else
+		{
+			Snackbar.Add("No Data Found!", Severity.Error);
+		}
+	}
+	private async Task ShowroomUsersInfoSave()
+	{
+		var groupedAllocations = userInfoList
+		.GroupBy(x => x.PaymentType)
+		.Select(g => new
+		{
+			PaymentType = g.Key,
+			TotalPercent = g.Sum(x => Convert.ToDecimal(x.UserPaymentAllocationPercent))
+		})
+		.ToList();
+		var invalidGroups = groupedAllocations
+		.Where(g => g.TotalPercent != 100)
+		.ToList();
+
+		// if (userInfoList.Sum(x => Convert.ToDecimal(x.UserPaymentAllocationPercent)) != 100)
+		if (invalidGroups.Any())
+		{
+			Snackbar.Add("Please ensure the total rent allocation is exactly 100%!", Severity.Warning);
+			return;
+		}
+		else
+		{
+			if (userInfoList.Count > 0 && !string.IsNullOrEmpty(showroomProfile.ShowroomId))
+			{
+				if (await CheckShowroomId())
+				{
+					var request = new ApiRequest<List<SM_UserInfo>>
+						{
+							Flag = "",
+							Data = userInfoList,
+							RequestedBy = showroomProfile.ShowroomId
+						};
+					userInfoList = await _apiService.PostAsync<ApiRequest<List<SM_UserInfo>>, List<SM_UserInfo>>("RentRetailManagmentContoller/SaveUserInfoList", request);
+					Snackbar.Add("User Info saved successfully!", Severity.Success);
+				}
+				else
+				{
+					Snackbar.Add("Save Showroom info before saving other data!!", Severity.Error);
+				}
+			}
+			else
+			{
+				Snackbar.Add("No data found!", Severity.Error);
+			}
+
+		}
+	}
+	private async Task OnUploadCategoryListChanged(string item)
+	{
+		showroomProfile.uploadFileInfo.Category = item;
+		if (!string.IsNullOrEmpty(showroomProfile.uploadFileInfo.Category))
+		{
+			isUploadDisable = false;
+		}
+	}
+	private async Task OnUploadClearButtonClicked()
+	{
+		isUploadDisable = true;
+	}
+	private async Task OnAdjustmentAmountAvanceChanged(string value)
+	{
+		showroomProfile.escalationClause.AdjustmentFromAdvance = value;
+		if (Convert.ToDecimal(showroomProfile.escalationClause.AdjustmentFromAdvance) < showroomProfile.AdvanceAgreementRent)
+		{
+			showroomProfile.escalationClause.NetPayable = (Convert.ToDecimal(showroomProfile.escalationClause.MonthlyRentAmount) -
+			Convert.ToDecimal(showroomProfile.escalationClause.AdjustmentFromAdvance)).ToString();
+		}
+		else
+		{
+			Snackbar.Add("Adjustment Amount from advance is getter than Advance aggreement amount!", Severity.Warning);
+			showroomProfile.escalationClause.AdjustmentFromAdvance = string.Empty;
+		}
+	}
+	private async Task OnIncrementAmountChanged(string value)
+	{
+		showroomProfile.escalationClause.IncrementAmount = value;
+		showroomProfile.escalationClause.IncrementalTotalAmount =
+		(Convert.ToDecimal(showroomProfile.escalationClause.MonthlyRentAmount) +
+		(Convert.ToDecimal(showroomProfile.escalationClause.MonthlyRentAmount) *
+		(Convert.ToDecimal(showroomProfile.escalationClause.IncrementAmount) / 100))).ToString("F2");
+
+	}
+	private async Task OnPayeeBankChanged(string value)
+	{
+		showroomProfile.userInfo.PayeeBank = value;
+		isUserInfoSaveBtnDisable = false;
+	}
+	private async Task OnPayeeBankClearButtonClicked()
+	{
+		isUserInfoSaveBtnDisable = true;
+	}
+	private async Task OnMonthlyRentAmountChanged(string value)
+	{
+		showroomProfile.escalationClause.MonthlyRentAmount = value;
+		await OnAdjustmentAmountAvanceChanged(showroomProfile.escalationClause.AdjustmentFromAdvance);
+		await OnIncrementAmountChanged(showroomProfile.escalationClause.IncrementAmount);
+	}
+	private async Task OnShowroomIdChanged(string value)
+	{
+		showroomProfile.ShowroomId = value;
+		if (!string.IsNullOrEmpty(showroomProfile.ShowroomId))
+		{
+			var request = new ApiRequest<string>
+				{
+					Flag = "",
+					Data = showroomProfile.ShowroomId,
+					RequestedBy = "" // optional
+				};
+			var existingShowroomProfile = await _apiService.PostAsync<ApiRequest<string>, SM_ShowroomProfile>("RentRetailManagmentContoller/GetShowroomProfileById", request);
+
+			if (!string.IsNullOrEmpty(existingShowroomProfile.ShowroomId))
+			{
+				showroomProfile = existingShowroomProfile;
+				propertyOwnerList = showroomProfile.propertyOwnerList;
+				paymentInfoList = showroomProfile.paymentInfoList;
+				if (paymentInfoList != null && AccountTypeList != null)
+				{
+					paymentInfoList?.ForEach(pmInfo =>
+											pmInfo.AccountTypeName =
+											AccountTypeList?.FirstOrDefault(ac => ac.Value == pmInfo.AccountType)?.Label ?? string.Empty);
+				}
+				userInfoList = showroomProfile.userInfoList;
+				if (userInfoList != null && BusinessUnitList != null)
+				{
+					userInfoList?.ForEach(user =>
+								user.BusinessUnitName = BusinessUnitList
+								?.FirstOrDefault(bu => bu.Value == user.BusinessUnit)?.Label ?? string.Empty);
+				}
+				uploadedFileList = showroomProfile.uploadedFileList;
+				if (uploadedFileList != null && CategoryList != null)
+				{
+					uploadedFileList?.ForEach(ufl =>
+					ufl.CategoryName = CategoryList?.FirstOrDefault(cl => cl.Value == ufl.Category)?.Label ?? string.Empty);
+				}
+			}
+			else
+			{
+				showroomProfile.ShowroomId = value;
+			}
+
+		}
+	}
+	private IEnumerable<string> ValidateMobileNumber(string value)
+	{
+		if (string.IsNullOrWhiteSpace(value))
+		{
+			yield return "Mobile number is required";
+			yield break;
+		}
+
+		if (value.Length != 11)
+		{
+			yield return "Mobile number must be exactly 11 digits";
+			yield break;
+		}
+
+		if (!bangladeshiMobileRegex.IsMatch(value))
+		{
+			yield return "Please enter a valid mobile number (e.g., 017XXXXXXXX)";
+			yield break;
+		}
+	}
+	private readonly Regex OnlyNumberInputRegex = new Regex(@"^\d*$");
+	private IEnumerable<string> ValidateNumber(string value)
+	{
+		if (string.IsNullOrWhiteSpace(value))
+		{
+			yield return "required";
+			yield break;
+		}
+
+
+		if (!OnlyNumberInputRegex.IsMatch(value))
+		{
+			yield return "Please enter a valid number";
+			yield break;
+		}
+	}
+	private void OnClearFormClick()
+	{
+		showroomProfile = new SM_ShowroomProfile();
+		propertyOwnerList = new List<SM_PropertyOwnerInfo>();
+		paymentInfoList = new List<SM_PaymentInfo>();
+		userInfoList = new List<SM_UserInfo>();
+		uploadedFileList = new List<SM_UploadedFile>();
+	}
+
+	private async Task GetDistrictList()
+	{
+		districtList = await _apiService.GetAsync<List<District>>("RentRetailManagmentContoller/GetDistrictList");
+	}
+	private async Task GetThanaList(string value)
+	{
+		if (!string.IsNullOrEmpty(value))
+		{
+			var request = new ApiRequest<string>
+				{
+					Flag = "",
+					Data = value,
+					RequestedBy = ""
+				};
+			thanaList = await _apiService.PostAsync<ApiRequest<string>, List<Thana>>("RentRetailManagmentContoller/GetThanaList", request);
+		}
+	}
+	private async Task OnDistrictChange(string value)
+	{
+		showroomProfile.District = value;
+		await GetThanaList(showroomProfile.District);
+	}
+	// private void BackupItem(object item)
+	// {
+	// 	var profile = (SM_ShowroomProfile)item;
+	// 	backupProfile = new SM_ShowroomProfile
+	// 		{
+	// 			PropertyOwnerName = profile.PropertyOwnerName,
+	// 			ContactNumber = profile.ContactNumber,
+	// 			NIDOrTIN = profile.NIDOrTIN,
+	// 			PaymentFrequency = profile.PaymentFrequency
+	// 		};
+	// }
+	// private void ResetItemToOriginalValues(object item)
+	// {
+	// 	var profile = (SM_ShowroomProfile)item;
+	// 	profile.PropertyOwnerName = backupProfile.PropertyOwnerName;
+	// 	profile.ContactNumber = backupProfile.ContactNumber;
+	// 	profile.NIDOrTIN = backupProfile.NIDOrTIN;
+	// 	profile.PaymentFrequency = backupProfile.PaymentFrequency;
+	// }
+	// private void ItemHasBeenCommitted(object item)
+	// {
+	// 	// Save changes if needed (e.g., DB call)
+	// }
+}
